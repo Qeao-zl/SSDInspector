@@ -1,0 +1,62 @@
+ [build-system]
+ requires = ["setuptools>=68.0", "wheel"]
+ build-backend = "setuptools.backends._legacy:_Backend"
+ 
+ [project]
+ name = "ssd-inspector-pro"
+ version = "1.0.0"
+ description = "SSD Inspector Pro - Enterprise SSD Inspection & Verification Platform"
+ readme = "README.md"
+ requires-python = ">=3.12"
+ license = {text = "MIT"}
+ authors = [
+     {name = "SSD Inspector Team"},
+ ]
+ keywords = ["ssd", "smart", "storage", "inspection", "analysis"]
+ classifiers = [
+     "Development Status :: 5 - Production/Stable",
+     "Intended Audience :: System Administrators",
+     "License :: OSI Approved :: MIT License",
+     "Programming Language :: Python :: 3.12",
+     "Programming Language :: Python :: 3.13",
+     "Operating System :: OS Independent",
+     "Topic :: System :: Hardware :: Hardware Drivers",
+ ]
+ 
+ dependencies = [
+     "jinja2>=3.1",
+ ]
+ 
+ [project.optional-dependencies]
+ gui = ["PySide6>=6.6"]
+ pdf = ["weasyprint>=60"]
+ all = [
+     "PySide6>=6.6",
+     "weasyprint>=60",
+ ]
+ 
+ [project.urls]
+ Homepage = "https://github.com/ssd-inspector/ssd-inspector-pro"
+ Documentation = "https://github.com/ssd-inspector/ssd-inspector-pro/docs"
+ 
+ [project.scripts]
+ ssd-inspector = "app.main:main"
+ 
+ [tool.setuptools.packages.find]
+ include = ["app*"]
+ 
+ [tool.pytest.ini_options]
+ testpaths = ["tests"]
+ python_files = ["test_*.py"]
+ 
+ [tool.mypy]
+ python_version = "3.12"
+ strict = true
+ ignore_missing_imports = true
+ 
+ [tool.ruff]
+ line-length = 120
+ target-version = "py312"
+ 
+ [tool.ruff.lint]
+ select = ["E", "W", "F", "I", "N"]
