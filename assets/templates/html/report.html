@@ -1,0 +1,106 @@
+ <!DOCTYPE html>
+ <html lang="zh-CN">
+ <head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>{{ report.title }}</title>
+ <style>
+   body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 1200px; margin: 0 auto; padding: 20px; background: #f5f6fa; color: #2c3e50; }
+   h1, h2, h3 { color: #2c3e50; }
+   .header { background: linear-gradient(135deg, #2c3e50, #3498db); color: white; padding: 30px; border-radius: 10px; margin-bottom: 20px; }
+   .header h1 { margin: 0; color: white; font-size: 1.8em; }
+   .header p { margin: 5px 0 0; opacity: 0.9; }
+   .risk-badge { display: inline-block; padding: 8px 25px; border-radius: 20px; font-weight: bold; font-size: 1.3em; margin: 15px 0; }
+   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; margin: 20px 0; }
+   .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+   .card h3 { margin: 0 0 12px; border-bottom: 2px solid #3498db; padding-bottom: 8px; font-size: 1em; }
+   .card p { margin: 5px 0; font-size: 0.95em; }
+   .value { font-size: 1.6em; font-weight: bold; margin: 5px 0; }
+   table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin: 15px 0; }
+   th, td { padding: 10px 15px; text-align: left; border-bottom: 1px solid #ecf0f1; font-size: 0.9em; }
+   th { background: #34495e; color: white; font-weight: 600; }
+   tr.failing { background: #fde8e8; }
+   tr:hover { background: #f1f2f6; }
+   .summary { background: white; padding: 20px; border-radius: 8px; margin: 20px 0; box-shadow: 0 2px 8px rgba(0,0,0,0.08); line-height: 1.6; }
+   .footer { text-align: center; color: #95a5a6; font-size: 0.85em; margin-top: 30px; padding: 20px; }
+   .evidence-critical { border-left: 4px solid #e74c3c; padding: 8px 12px; margin: 5px 0; background: #fdf2f2; }
+   .evidence-risk { border-left: 4px solid #e67e22; padding: 8px 12px; margin: 5px 0; background: #fef5e7; }
+   .evidence-warning { border-left: 4px solid #f1c40f; padding: 8px 12px; margin: 5px 0; background: #fef9e7; }
+   .evidence-info { border-left: 4px solid #3498db; padding: 8px 12px; margin: 5px 0; }
+ </style>
+ </head>
+ <body>
+ <div class="header">
+   <h1>SSD Inspector Pro</h1>
+   <p>{{ report.device.model }} &mdash; {{ report.device.serial }}</p>
+ </div>
+ 
+ <div style="text-align:center;">
+   {% set risk = report.result.risk_level %}
+   {% set color = {'LOW':'#27ae60','MEDIUM':'#f39c12','HIGH':'#e67e22','CRITICAL':'#e74c3c','Unknown':'#95a5a6'}.get(risk, '#95a5a6') %}
+   <span class="risk-badge" style="background:{{ color }};color:white;">{{ risk }} 风险</span>
+ </div>
+ 
+ <div class="grid">
+   <div class="card">
+     <h3>设备信息</h3>
+     <p><b>厂商:</b> {{ report.device.vendor }}</p>
+     <p><b>固件:</b> {{ report.device.firmware }}</p>
+     <p><b>接口:</b> {{ report.device.interface }}</p>
+     <p><b>容量:</b> {{ report.device.capacity }}</p>
+   </div>
+   <div class="card">
+     <h3>分析结果</h3>
+     <p><b>评分:</b> <span class="value" style="color:{{ color }};">{{ report.result.score }}/100</span></p>
+     <p><b>置信度:</b> {{ report.result.confidence }}</p>
+     <p><b>剩余寿命:</b> {{ report.result.remaining_life }}</p>
+   </div>
+   <div class="card">
+     <h3>检测标记</h3>
+     <p><b>数据真实:</b> {{ report.result.verified }}</p>
+     <p><b>清零检测:</b> {{ report.result.reset_detected }}</p>
+     <p><b>翻新检测:</b> {{ report.result.refurbish_detected }}</p>
+     <p><b>固件异常:</b> {{ report.result.firmware_modified }}</p>
+   </div>
+ </div>
+ 
+ <div class="summary">
+   <h2>分析摘要</h2>
+   <p>{{ report.result.summary }}</p>
+ </div>
+ 
+ <h2>证据列表 ({{ report.evidence|length }} 条)</h2>
+ {% if report.evidence %}
+   {% for ev in report.evidence %}
+   {% set cls = 'evidence-' + ev.severity|lower %}
+   <div class="{{ cls }}">
+     <strong>{{ ev.icon }} {{ ev.severity }}</strong> &mdash; {{ ev.rule }}
+     <p style="margin:3px 0 0;">{{ ev.message }}</p>
+     {% if ev.detail %}<small style="color:#666;">{{ ev.detail }}</small>{% endif %}
+   </div>
+   {% endfor %}
+ {% else %}
+   <p style="color:#95a5a6;">无异常证据</p>
+ {% endif %}
+ 
+ <h2>SMART 属性</h2>
+ <table>
+   <tr><th>ID</th><th>名称</th><th>当前值</th><th>最差</th><th>阈值</th><th>原始值</th><th>状态</th></tr>
+   {% for a in report.attributes %}
+   <tr class="{{ 'failing' if a.status == 'FAIL' else '' }}">
+     <td>{{ a.id }}</td>
+     <td>{{ a.name }}</td>
+     <td>{{ a.normalized }}</td>
+     <td>{{ a.worst }}</td>
+     <td>{{ a.threshold or '-' }}</td>
+     <td>{{ a.raw }}</td>
+     <td>{{ a.status }}</td>
+   </tr>
+   {% endfor %}
+ </table>
+ 
+ <div class="footer">
+   <p>SSD Inspector Pro v1.0 | 生成时间: {{ report.generated_at }}</p>
+ </div>
+ </body>
+ </html>
